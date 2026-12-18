@@ -180,6 +180,23 @@ code {
   color: var(--muted);
 }
 
+.copyright-text {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.app-footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 /* APP SHELL */
 .app-shell {
   display: flex;

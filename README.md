@@ -245,3 +245,7 @@ sistem-perpustakaan/
 ├── package.json
 └── README.md
 ```
+
+---
+
+© 2026 **jstar7**. All rights reserved.
