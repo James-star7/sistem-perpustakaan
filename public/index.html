@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perpustakaan Wisma Sahabat Yesus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <img class="api-icon brand-api-icon" src="https://api.iconify.design/lucide/book-open.svg?color=%23ffffff" alt="" data-fallback="book" />
+        </div>
+        <div>
+          <h1>Perpustakaan Wisma Sahabat Yesus</h1>
+          <p>Sistem Peminjaman &amp; Pengembalian Buku</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" name="username" placeholder="Masukkan username" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" name="password" placeholder="Masukkan password" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Masuk ke Sistem</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon small" aria-hidden="true">
+          <img class="api-icon brand-api-icon" src="https://api.iconify.design/lucide/book-open.svg?color=%23ffffff" alt="" data-fallback="book" />
+        </div>
+        <div>
+          <div class="brand-title">Perpustakaan</div>
+          <div class="brand-sub">Wisma Sahabat Yesus</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <img class="nav-icon-img api-icon" src="https://api.iconify.design/lucide/layout-dashboard.svg?color=%23D4A359" alt="" data-fallback="dashboard" />
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="books">
+          <img class="nav-icon-img api-icon" src="https://api.iconify.design/lucide/book-marked.svg?color=%23D4A359" alt="" data-fallback="books" />
+          <span>Data Buku</span>
+        </button>
+        <button class="nav-item" data-tab="loans">
+          <img class="nav-icon-img api-icon" src="https://api.iconify.design/lucide/arrow-left-right.svg?color=%23D4A359" alt="" data-fallback="loans" />
+          <span>Peminjaman &amp; Kembali</span>
+        </button>
+        <button class="nav-item" data-tab="members">
+          <img class="nav-icon-img api-icon" src="https://api.iconify.design/lucide/users.svg?color=%23D4A359" alt="" data-fallback="members" />
+          <span>Data Anggota</span>
+        </button>
+        <button class="nav-item" data-tab="account">
+          <img class="nav-icon-img api-icon" src="https://api.iconify.design/lucide/shield-check.svg?color=%23D4A359" alt="" data-fallback="account" />
+          <span>Akun &amp; Keamanan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-fullname">Admin</div>
+            <div class="user-role" id="user-role">admin</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-outline btn-block btn-sm btn-logout">
+          <img class="btn-icon-img api-icon" src="https://api.iconify.design/lucide/log-out.svg?color=%232B4C7E" alt="" data-fallback="logout" />
+          <span>Keluar (Logout)</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Dashboard</h2>
+          <p id="page-subtitle" class="muted">Ringkasan inventaris buku dan transaksi pustaka</p>
+        </div>
+      </header>
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">Total Judul Buku</div>
+              <div class="stat-icon-box stat-icon-navy">
+                <img class="api-icon" src="https://api.iconify.design/lucide/book-copy.svg?color=%232B4C7E" alt="" data-fallback="books" />
+              </div>
+            </div>
+            <div class="stat-value" id="stat-total-judul">0</div>
+            <div class="stat-sub" id="stat-total-eksemplar">0 eksemplar total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">Eksemplar Tersedia</div>
+              <div class="stat-icon-box stat-icon-sage">
+                <img class="api-icon" src="https://api.iconify.design/lucide/check-circle-2.svg?color=%232E7D5B" alt="" data-fallback="check" />
+              </div>
+            </div>
+            <div class="stat-value text-success" id="stat-tersedia">0</div>
+            <div class="stat-sub">Siap dipinjam</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">Sedang Dipinjam</div>
+              <div class="stat-icon-box stat-icon-gold">
+                <img class="api-icon" src="https://api.iconify.design/lucide/clock.svg?color=%23D4A359" alt="" data-fallback="loans" />
+              </div>
+            </div>
+            <div class="stat-value text-primary" id="stat-dipinjam">0</div>
+            <div class="stat-sub" id="stat-dikembalikan">0 sudah dikembalikan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">Terlambat Kembali</div>
+              <div class="stat-icon-box stat-icon-rose">
+                <img class="api-icon" src="https://api.iconify.design/lucide/alert-triangle.svg?color=%23B8423E" alt="" data-fallback="alert" />
+              </div>
+            </div>
+            <div class="stat-value text-danger" id="stat-terlambat">0</div>
+            <div class="stat-sub" id="stat-denda">Total denda: Rp 0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Transaksi Peminjaman Terbaru</h3>
+            <button class="btn btn-primary btn-sm" id="dash-quick-loan">+ Catat Peminjaman</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Buku</th>
+                  <th>Peminjam</th>
+                  <th>Tgl Pinjam</th>
+                  <th>Jatuh Tempo</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-loans">
+                <tr><td colspan="6" class="empty-cell">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: BOOKS -->
+      <section id="tab-books" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="search" id="book-search" class="input" placeholder="Cari judul, penulis, ISBN, kode, rak..." />
+            <select id="book-category-filter" class="input">
+              <option value="semua">Semua Kategori</option>
+            </select>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="book-available-only" />
+              <span>Hanya yang tersedia</span>
+            </label>
+          </div>
+          <button class="btn btn-primary" id="btn-add-book">+ Tambah Buku</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode / ISBN</th>
+                  <th>Judul &amp; Penulis</th>
+                  <th>Penerbit / Tahun</th>
+                  <th>Kategori &amp; Rak</th>
+                  <th>Stok</th>
+                  <th class="text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="books-tbody">
+                <tr><td colspan="6" class="empty-cell">Memuat daftar buku...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: LOANS -->
+      <section id="tab-loans" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="search" id="loan-search" class="input" placeholder="Cari kode pinjam, judul buku, nama anggota..." />
+            <select id="loan-status-filter" class="input">
+              <option value="">Semua Status</option>
+              <option value="dipinjam">Sedang Dipinjam</option>
+              <option value="terlambat">Terlambat</option>
+              <option value="dikembalikan">Sudah Dikembalikan</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btn-add-loan">+ Catat Peminjaman</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Buku</th>
+                  <th>Anggota</th>
+                  <th>Pinjam / Jatuh Tempo</th>
+                  <th>Kembali</th>
+                  <th>Status &amp; Denda</th>
+                  <th class="text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="loans-tbody">
+                <tr><td colspan="7" class="empty-cell">Memuat transaksi...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: MEMBERS -->
+      <section id="tab-members" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="search" id="member-search" class="input" placeholder="Cari kode anggota, nama, telepon, email..." />
+            <select id="member-status-filter" class="input">
+              <option value="semua">Semua Status</option>
+              <option value="aktif">Aktif</option>
+              <option value="nonaktif">Nonaktif</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btn-add-member">+ Tambah Anggota</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Anggota</th>
+                  <th>Kontak</th>
+                  <th>Alamat</th>
+                  <th>Status / Pinjaman</th>
+                  <th class="text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="members-tbody">
+                <tr><td colspan="6" class="empty-cell">Memuat data anggota...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ACCOUNT & SECURITY -->
+      <section id="tab-account" class="tab-panel hidden">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Ubah Password Saya</h3>
+            </div>
+            <form id="change-password-form" class="card-body form-stack">
+              <div class="form-group">
+                <label for="old-password">Password Lama</label>
+                <input type="password" id="old-password" required />
+              </div>
+              <div class="form-group">
+                <label for="new-password">Password Baru (min. 6 karakter)</label>
+                <input type="password" id="new-password" minlength="6" required />
+              </div>
+              <div class="form-group">
+                <label for="confirm-password">Konfirmasi Password Baru</label>
+                <input type="password" id="confirm-password" minlength="6" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Simpan Password Baru</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Informasi Perpustakaan</h3>
+            </div>
+            <div class="card-body info-list">
+              <div class="info-item">
+                <strong>Nama Perpustakaan</strong>
+                <span>Perpustakaan Wisma Sahabat Yesus</span>
+              </div>
+              <div class="info-item">
+                <strong>Keamanan Akun</strong>
+                <span>Ganti password secara berkala untuk menjaga keamanan data perpustakaan.</span>
+              </div>
+              <div class="info-item">
+                <strong>Penyimpanan Data</strong>
+                <span>Seluruh data buku, anggota, dan riwayat peminjaman tersimpan otomatis di komputer ini.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="users-admin-section">
+          <div class="card-header">
+            <h3>Manajemen Akun Petugas</h3>
+            <button class="btn btn-primary btn-sm" id="btn-add-user">+ Tambah Petugas</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Nama Lengkap</th>
+                  <th>Role</th>
+                  <th>Dibuat</th>
+                  <th class="text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody">
+                <tr><td colspan="5" class="empty-cell">Memuat akun...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL BACKDROP -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="icon-btn" id="modal-close-btn" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

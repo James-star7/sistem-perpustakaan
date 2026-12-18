@@ -1,0 +1,13 @@
+{
+  "name": "sistem-perpustakaan-offline",
+  "version": "1.0.0",
+  "description": "Sistem Peminjaman dan Pengembalian Buku Pustaka Offline dengan SQLite, CRUD Lengkap, Autentikasi, dan CSRF Token",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node tests/verify.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
