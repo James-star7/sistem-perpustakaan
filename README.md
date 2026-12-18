@@ -22,6 +22,56 @@ Aplikasi manajemen peminjaman dan pengembalian buku perpustakaan **100% offline*
 
 ---
 
+## Alur Bisnis (Admin, Pengurus Perpustakaan & Peminjam)
+
+Sistem ini dirancang sebagai **aplikasi meja perpustakaan (front-desk)**. Artinya, **peminjam/jemaat tidak perlu memiliki akun atau login ke sistem** — seluruh pencatatan dilakukan oleh **Admin** atau **Pengurus/Petugas Perpustakaan** di komputer perpustakaan.
+
+### Pembagian Peran
+| Peran | Akses ke Komputer/Sistem | Tugas & Wewenang |
+| :--- | :--- | :--- |
+| **Admin** | Login ke sistem (role `admin`) | Memiliki semua akses Petugas **ditambah** mengelola akun petugas (tambah, edit, hapus akun pengurus) dan mengganti password. |
+| **Pengurus / Petugas Perpustakaan** | Login ke sistem (role `petugas`) | Mengelola data buku (tambah/edit/hapus + foto sampul), mendaftarkan anggota peminjam, mencatat peminjaman, memproses pengembalian & denda, serta mengganti password akunnya sendiri. |
+| **Peminjam (Anggota / Jemaat)** | Tidak perlu login (datang langsung ke meja perpustakaan) | Mendaftar sebagai anggota lewat petugas, memilih buku yang ingin dipinjam, menerima buku, dan mengembalikan buku sebelum tanggal jatuh tempo. |
+
+### Alur Operasional Sehari-hari
+1. **Persiapan Awal (Admin)**
+   - Admin membuka aplikasi (`MULAI.bat`), login, mengganti password awal, dan (jika perlu) membuatkan akun masing-masing untuk pengurus/petugas piket di menu **Akun & Keamanan**.
+2. **Pendataan Koleksi Buku (Admin / Pengurus)**
+   - Pengurus menginput daftar buku di menu **Data Buku** (judul, penulis, kode buku/ISBN, kategori, lokasi rak, jumlah stok, deskripsi, dan foto sampul).
+3. **Pendaftaran Peminjam (Pengurus ↔ Peminjam)**
+   - Jika jemaat/peminjam baru pertama kali meminjam, pengurus mendaftarkan datanya (nama, telepon, alamat) di menu **Data Anggota** sehingga mendapatkan kode anggota (contoh: `AGT-001`) dengan status **Aktif**.
+4. **Proses Peminjaman Buku (Pengurus ↔ Peminjam)**
+   - Peminjam menyerahkan buku yang dipilih ke meja petugas.
+   - Pengurus membuka menu **Peminjaman & Kembali** → klik **+ Catat Peminjaman** → pilih nama anggota dan buku → tentukan tanggal jatuh tempo (otomatis 7 hari ke depan, bisa diubah) → simpan.
+   - Sistem otomatis **mengurangi stok tersedia buku sebanyak 1** dan mencatat nama petugas yang melayani.
+5. **Proses Pengembalian & Denda (Pengurus ↔ Peminjam)**
+   - Saat peminjam mengembalikan buku, pengurus mencari transaksi terkait lalu klik **Kembalikan**.
+   - Sistem otomatis mengecek apakah melewati tanggal jatuh tempo dan menghitung denda (`Rp 1.000/hari` keterlambatan, bisa disesuaikan jika ada kebijakan khusus).
+   - Setelah dikonfirmasi, status berubah menjadi **Dikembalikan** dan **stok buku otomatis bertambah kembali**.
+6. **Monitoring Harian (Admin / Pengurus)**
+   - Melalui menu **Dashboard**, pengurus dapat langsung memantau total judul & eksemplar, buku yang sedang dipinjam, daftar pinjaman yang sudah terlambat, dan total denda.
+
+---
+
+## Apa Saja yang Dilakukan Sistem di Komputer?
+
+Saat `MULAI.bat` atau `node src/server.js` dijalankan, komputer Anda bekerja sebagai **server lokal mini** (hanya di komputer itu sendiri, tidak terhubung ke internet):
+
+1. **Menjalankan Server Web Lokal (`127.0.0.1:3000`)**  
+   Node.js membuka layanan web lokal yang hanya bisa diakses dari browser di komputer tersebut (bukan dari internet).
+2. **Menyimpan & Mengelola Database Lokal (`data/perpustakaan.db`)**  
+   Setiap kali ada data baru/diubah (buku, foto sampul, anggota, peminjaman, pengembalian, akun), sistem langsung menyimpannya ke file SQLite di harddisk menggunakan mode `WAL` + `synchronous=FULL` agar data tetap aman walau komputer dimatikan.
+3. **Menghitung Stok & Denda Secara Otomatis**  
+   - Stok buku otomatis berkurang saat dipinjam, kembali penuh saat dikembalikan, dan mencegah buku dengan stok `0` atau anggota `nonaktif` untuk dipinjamkan.
+   - Keterlambatan dan estimasi denda dihitung otomatis berdasarkan tanggal komputer saat ini.
+4. **Memproses & Mengompres Foto Sampul Buku**  
+   Saat petugas memilih file foto buku, browser otomatis memperkecil resolusi gambar (maksimal 600px) agar ringan, lalu server memvalidasi format gambar (`PNG/JPG/WEBP/GIF`) sebelum menyimpannya ke database.
+5. **Menjaga Keamanan Akses di Belakang Layar**  
+   - Memverifikasi username & password menggunakan enkripsi satu arah (`scrypt`).
+   - Membuat sesi login aman (`HttpOnly; SameSite=Strict`) dan memvalidasi **CSRF Token** pada setiap aksi simpan/edit/hapus.
+
+---
+
 ## Persyaratan Sistem
 
 - **Node.js versi ≥ 22.5.0** (wajib, karena memakai modul bawaan `node:sqlite`).
